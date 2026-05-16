@@ -1,0 +1,6 @@
+# Default: local development (hot reload)
+# Production:  docker compose -f docker-compose.prod.yml up --build
+# Dev:         docker compose -f docker-compose.dev.yml up
+
+include:
+  - docker-compose.dev.yml

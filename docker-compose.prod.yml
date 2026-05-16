@@ -1,0 +1,56 @@
+# Production-style stack: separate frontend (nginx) + backend + redis + worker
+# Usage:
+#   cp backend/.env.example backend/.env   # fill keys + CORS_ORIGINS
+#   docker compose -f docker-compose.prod.yml up --build
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      WORKER_MODE: external
+      CORS_ORIGINS: http://localhost,http://localhost:80,http://127.0.0.1
+    volumes:
+      - ppt_storage:/app/storage
+    depends_on:
+      - redis
+
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      WORKER_MODE: external
+    volumes:
+      - ppt_storage:/app/storage
+    depends_on:
+      - redis
+    command: python -m app.worker
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  ppt_storage:
+  redis_data:

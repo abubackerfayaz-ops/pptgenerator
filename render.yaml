@@ -1,0 +1,44 @@
+# Render Blueprint — deploy backend (+ optional worker) separately from Vercel frontend
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: research-ppt-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: WORKER_MODE
+        value: embedded
+      - key: STORAGE_PATH
+        value: /app/storage
+      - key: PYTHONPATH
+        value: /app
+
+  # Uncomment for scaled pipeline (requires Redis add-on + REDIS_URL)
+  # - type: worker
+  #   name: research-ppt-worker
+  #   runtime: docker
+  #   dockerfilePath: ./backend/Dockerfile
+  #   dockerContext: ./backend
+  #   dockerCommand: python -m app.worker
+  #   envVars:
+  #     - fromService:
+  #         name: research-ppt-api
+  #         type: web
+  #         envVarKey: GEMINI_API_KEY
+  #     - key: REDIS_URL
+  #       fromService:
+  #         name: research-ppt-redis
+  #         type: redis
+  #         property: connectionString
+  #     - key: WORKER_MODE
+  #       value: external

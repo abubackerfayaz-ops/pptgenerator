@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+backend/.env
+frontend/.env
+frontend/.env.local
+backend/storage/
+*.pptx
+*.pdf
+.DS_Store
+*.db
